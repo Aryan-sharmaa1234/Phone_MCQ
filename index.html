@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UPSC MCQ Test Series</title>
+    <style>
+      /* --- CSS Styles (No changes here) --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #0a1929;
+        color: white;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        padding: 30px 0;
+        border-bottom: 2px solid #1e3a5f;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        color: #8b9db8;
+        font-size: 16px;
+      }
+
+      .content {
+        display: flex;
+        gap: 30px;
+        align-items: flex-start;
+      }
+
+      .timer-section {
+        background: #1e3a5f;
+        padding: 30px;
+        border-radius: 15px;
+        min-width: 200px;
+        text-align: center;
+      }
+
+      .timer-label {
+        font-size: 14px;
+        color: #8b9db8;
+        margin-bottom: 15px;
+      }
+
+      .timer {
+        font-size: 64px;
+        font-weight: bold;
+        color: #00d9ff;
+        margin-bottom: 20px;
+      }
+
+      .progress-bar {
+        background: #0a1929;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        background: #00d9ff;
+        height: 100%;
+        transition: width 0.1s linear;
+      }
+
+      .question-info {
+        font-size: 14px;
+        color: #8b9db8;
+      }
+
+      .main-section {
+        flex: 1;
+      }
+
+      .question-header {
+        color: #8b9db8;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      .question-box {
+        background: #1e3a5f;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+      }
+
+      .question {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .option {
+        background: #1e3a5f;
+        border: 2px solid #2d4a6f;
+        border-radius: 12px;
+        padding: 20px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .option.correct {
+        background: #1b4d3e;
+        border-color: #2ecc71;
+        color: #2ecc71;
+      }
+
+      .option.wrong {
+        background: #4d1b1b;
+        border-color: #e74c3c;
+        color: #e74c3c;
+      }
+
+      .bottom-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .explanation-box {
+        background: #162a42;
+        border-left: 4px solid #00d9ff;
+        padding: 20px;
+        border-radius: 8px;
+        flex: 1;
+        display: none;
+      }
+
+      .explanation-box.show {
+        display: block;
+      }
+
+      .explanation-label {
+        color: #00d9ff;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+
+      .explanation-text {
+        color: #c5d3e0;
+        line-height: 1.6;
+      }
+
+      .status-message {
+        text-align: center;
+        padding: 20px;
+        font-size: 18px;
+        color: #8b9db8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>UPSC MCQ Test Series – Boost Your Prep Daily! 💡 🧠</h1>
+        <h2>1. Indian History & Indian National Movement</h2>
+        <h2>1.1 Ancient India</h2>
+        <p>100 Practice quick MCQs instant feedback on every attempt</p>
+      </div>
+
+      <div class="content">
+        <div class="timer-section">
+          <div class="timer-label">Time Remaining</div>
+          <div class="timer" id="timer">20</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="question-info" id="questionInfo">Loading...</div>
+        </div>
+
+        <div class="main-section">
+          <div class="question-header" id="questionHeader">
+            Loading Question...
+          </div>
+
+          <div class="question-box">
+            <div class="question" id="question">
+              Loading quiz data from JSON file...
+            </div>
+          </div>
+
+          <div class="options" id="options"></div>
+
+          <div class="bottom-section">
+            <div class="explanation-box" id="explanationBox">
+              <div class="explanation-label">Explanation:</div>
+              <div class="explanation-text" id="explanationText"></div>
+            </div>
+          </div>
+
+          <div class="status-message" id="statusMessage"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let questions = []; // Array is now empty, ready to be populated from JSON
+      let currentQuestion = 0;
+      let timeLeft = 5;
+      let timerInterval;
+      let isAnswerRevealed = false;
+      let isQuestionActive = false;
+
+      // --- JSON Data Loader ---
+      async function loadQuizData() {
+        try {
+          const response = await fetch("quiz_data.json");
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          questions = await response.json();
+
+          if (questions.length > 0) {
+            loadQuestion();
+          } else {
+            document.getElementById("question").textContent =
+              "Error: JSON file is empty.";
+          }
+        } catch (error) {
+          console.error("Could not load the quiz data:", error);
+          document.getElementById("question").textContent =
+            "Error loading quiz data. Ensure 'quiz_data.json' is in the same folder and the server is running.";
+        }
+      }
+
+      function loadQuestion() {
+        isAnswerRevealed = false;
+        isQuestionActive = true;
+        timeLeft = 5;
+
+        const q = questions[currentQuestion];
+
+        // --- CHANGE: Display both Hindi and English questions ---
+        document.getElementById(
+          "question"
+        ).innerHTML = `<span>${q.q_hindi}</span><br><br><span style="color:#8b9db8; font-size: 18px;">(${q.q_english})</span>`;
+
+        document.getElementById("questionHeader").textContent = `Question ${
+          currentQuestion + 1
+        }/${questions.length}`;
+        document.getElementById("questionInfo").textContent = `Question ${
+          currentQuestion + 1
+        }/${questions.length}`;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        // --- CHANGE: Combine Hindi and English options ---
+        q.options_hindi.forEach((hindiOption, index) => {
+          const englishOption = q.options_english[index];
+          const optionDiv = document.createElement("div");
+          optionDiv.className = "option";
+          // Combine both languages for the option text
+          optionDiv.innerHTML = `${hindiOption} <span style="color:#8b9db8; font-size: 14px;">(${englishOption})</span>`;
+          optionDiv.dataset.index = index;
+          optionDiv.addEventListener("click", () =>
+            handleAnswer(optionDiv, index)
+          );
+          optionsDiv.appendChild(optionDiv);
+        });
+
+        document.getElementById("explanationBox").classList.remove("show");
+        document.getElementById("statusMessage").textContent =
+          "Choose an option";
+
+        startTimer();
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        updateTimer();
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          updateTimer();
+
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("statusMessage").textContent = "Time's up!";
+            revealAnswer(null);
+          }
+        }, 1000);
+      }
+
+      function updateTimer() {
+        document.getElementById("timer").textContent = timeLeft;
+        const progressPercent = (timeLeft / 5) * 100;
+        document.getElementById("progressFill").style.width =
+          progressPercent + "%";
+      }
+
+      function handleAnswer(selectedOptionDiv, selectedIndex) {
+        if (isAnswerRevealed || !isQuestionActive) return;
+
+        clearInterval(timerInterval);
+
+        const correct = questions[currentQuestion].correct;
+
+        if (selectedIndex === correct) {
+          selectedOptionDiv.classList.add("correct");
+          document.getElementById("statusMessage").textContent = "Correct! ✅";
+        } else {
+          selectedOptionDiv.classList.add("wrong");
+          document.getElementById("statusMessage").textContent = "Wrong! ❌";
+        }
+
+        revealAnswer(selectedIndex);
+      }
+
+      function revealAnswer(selectedIndex) {
+        if (isAnswerRevealed) return;
+        isAnswerRevealed = true;
+        isQuestionActive = false;
+
+        const options = document.querySelectorAll(".option");
+        const correct = questions[currentQuestion].correct;
+
+        // Highlight the correct answer
+        options.forEach((option) => {
+          if (parseInt(option.dataset.index) === correct) {
+            option.classList.add("correct");
+          }
+          // Disable further clicks on all options
+          option.removeEventListener("click", handleAnswer);
+          option.style.cursor = "not-allowed";
+        });
+
+        const q = questions[currentQuestion];
+        // --- CHANGE: Display both Hindi and English explanations ---
+        document.getElementById("explanationText").innerHTML =
+          `**Hindi:** ${q.explanation_hindi}<br><br>` +
+          `**English:** ${q.explanation_english}`;
+
+        document.getElementById("explanationBox").classList.add("show");
+
+        if (selectedIndex === null) {
+          document.getElementById("statusMessage").textContent =
+            "Time's up! Showing correct answer.";
+        }
+
+        autoNext();
+      }
+
+      function autoNext() {
+        setTimeout(() => {
+          if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+          } else {
+            showCompletion();
+          }
+        }, 3000); // 3 seconds delay before moving to next question
+      }
+
+      function showCompletion() {
+        clearInterval(timerInterval);
+        document.getElementById("question").textContent = "Quiz Complete! 🎉";
+        document.getElementById("options").innerHTML = "";
+        document.getElementById("explanationBox").classList.remove("show");
+        document.getElementById(
+          "statusMessage"
+        ).textContent = `You've completed all ${questions.length} questions!`;
+        document.getElementById("timer").textContent = "✓";
+        document.getElementById("progressFill").style.width = "100%";
+      }
+
+      // Start the process by loading data
+      loadQuizData();
+    </script>
+  </body>
+</html>
